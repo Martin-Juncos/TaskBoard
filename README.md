@@ -1,14 +1,34 @@
 # TaskBoard
 
-TaskBoard es un proyecto organizado en dos partes: la API REST del backend está en [`api/`](./api/) y el frontend se desarrollará en [`client/`](./client/).
+TaskBoard es un proyecto organizado en dos partes: la API REST del backend está en [`api/`](./api/) y la base del frontend en [`client/`](./client/).
 
 ## Estructura
 
 ```text
 TaskBoard/
 ├─ api/       Backend Node.js, TypeScript, Express y PostgreSQL
-├─ client/    Frontend (pendiente de implementar)
+├─ client/    Frontend React, Next.js, TypeScript y Tailwind
 └─ README.md  Guía general del proyecto
 ```
 
-Para instalar y ejecutar el backend, seguí las instrucciones de [`api/README.md`](./api/README.md). La carpeta `client` contiene una guía inicial para el futuro frontend.
+## Desarrollo local
+
+En una terminal, iniciá el backend configurado según [`api/README.md`](./api/README.md):
+
+```bash
+cd api
+npm ci
+npm run dev
+```
+
+En otra terminal desde la raíz, iniciá el frontend:
+
+```bash
+cd client
+npm ci
+npm run dev
+```
+
+El backend usa `http://localhost:3000` por defecto (configurable mediante PORT) y el frontend `http://localhost:3001`. Usá puertos distintos si cambiás la configuración.
+
+El cliente muestra únicamente “TaskBoard”; todavía no consume la API. Consultá [`client/README.md`](./client/README.md) para los contratos revisados y comandos de compilación. Cada aplicación mantiene sus dependencias y lockfile propios; no hay un proyecto npm en la raíz.

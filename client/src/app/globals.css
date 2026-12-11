@@ -1,0 +1,7 @@
+/* Carga las utilidades de Tailwind; el diseño se definirá en el siguiente bloque. */
+@import "tailwindcss";
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
