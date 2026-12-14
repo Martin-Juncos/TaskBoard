@@ -1,6 +1,6 @@
 # TaskBoard — Frontend
 
-Base mínima del frontend: React, Next.js App Router, TypeScript estricto y Tailwind CSS. La única pantalla muestra **TaskBoard**; todavía no hay login, tablero ni conexión HTTP.
+Frontend de TaskBoard: React, Next.js App Router, TypeScript estricto y Tailwind CSS. Incluye una interfaz demostrativa adaptable con tablero, login y registro visuales. **Todavía no se conecta a la API ni guarda datos**; los tickets son ficticios.
 
 ## Instalación y comandos
 
@@ -27,9 +27,20 @@ Configuración consultada mediante Context7: [instalación de Next.js](https://n
 
 ## Estructura y límites
 
-`src/app/` contiene `layout.tsx`, `page.tsx` y `globals.css`. PostCSS integra Tailwind; TypeScript verifica el código. No se necesitan carpetas vacías para funciones futuras.
+`src/app/` contiene el layout, estilos globales y páginas `/`, `/login` y `/registro`. `src/components/` contiene el encabezado compartido, el formulario visual de acceso/registro y la tarjeta de ticket. PostCSS integra Tailwind; TypeScript verifica el código.
 
-El frontend consume la API: no accede a PostgreSQL ni importa modelos o secretos de `api/`. La sesión y la estrategia de comunicación entre aplicaciones se definirán antes del bloque de autenticación. No hay variables de entorno del cliente todavía, ni cambios en CORS del backend.
+## Interfaz actual
+
+- Base visual compartida: colores, tipografía, espaciado, campos, botones y foco visible.
+- Encabezado con navegación a tablero, ingreso y creación de cuenta.
+- Login y registro con campos etiquetados; los botones son demostrativos y no envían información.
+- Tablero adaptable con los estados `pending`, `in_progress`, `in_review`, `completed` y `blocked`.
+- Aviso visible de que las tarjetas y sus datos son ficticios.
+- Navegación por teclado con enlace para saltar al contenido y foco claramente visible.
+
+Todavía no hay sesión, validación conectada, búsquedas, filtros ni operaciones de tickets. La interfaz no sustituye las autorizaciones del backend.
+
+Cuando se implemente la integración, el frontend consumirá la API: no accederá a PostgreSQL ni importará modelos o secretos de `api/`. La sesión y la estrategia de comunicación entre aplicaciones se definirán antes del bloque de autenticación. No hay variables de entorno del cliente todavía ni cambios en CORS del backend.
 
 ## Contratos de la API revisados
 
@@ -83,6 +94,6 @@ Filtros combinables: `search` (título/descripción, hasta 200 caracteres), `sta
 - La interfaz puede ocultar acciones, pero el backend siempre debe validar permisos.
 - Limitación actual: la creación acepta `assigneeId` sin comprobar la regla de autoasignación del developer. No se corregirá silenciosamente en este bloque; deberá revisarse antes de habilitar ese selector.
 
-## Alcance de este bloque
+## Alcance pendiente
 
-Base inicial y documentación únicamente. Pendientes: diseño, formularios, sesión segura, conexión HTTP y pantallas de tickets. No se ejecutan escrituras contra la base de datos para validar esta pantalla.
+La integración de formularios, sesión segura, conexión HTTP, datos reales de tickets, filtros y permisos visuales se implementará en bloques posteriores. No se ejecutan escrituras contra la base de datos para validar esta interfaz.
