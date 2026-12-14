@@ -1,28 +1,57 @@
+"use client";
+
 import Link from "next/link";
+import { useState, type FormEvent } from "react";
 
 type AuthFormProps = {
   mode: "login" | "register";
 };
 
-// Muestra campos accesibles de demostración; los botones no envían datos a ningún servidor.
+// Envía credenciales a Next, nunca directamente a la API ni al almacenamiento del navegador.
 export function AuthForm({ mode }: AuthFormProps) {
   const isRegister = mode === "register";
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    const values = new FormData(event.currentTarget);
+    const body = { email: String(values.get("email") ?? "").trim(), password: String(values.get("password") ?? ""), ...(isRegister ? { name: String(values.get("name") ?? "").trim() } : {}) };
+    try {
+      const response = await fetch(isRegister ? "/api/auth/register" : "/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const data = await response.json();
+      if (!response.ok) {
+        setMessage(data.error?.message ?? "No se pudo completar la solicitud.");
+      } else if (isRegister) {
+        setMessage("Cuenta creada correctamente. Ahora podés ingresar.");
+        event.currentTarget.reset();
+      } else {
+        window.location.assign("/mi-tablero");
+      }
+    } catch {
+      setMessage("No se pudo conectar. Intentá de nuevo cuando el servidor esté disponible.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <main id="contenido" className="mx-auto flex min-h-[calc(100vh-73px)] max-w-7xl items-center justify-center px-5 py-12 sm:px-8">
       <section aria-labelledby="auth-title" className="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-white p-7 shadow-sm sm:p-9">
-        <p className="text-sm font-semibold text-[var(--color-brand)]">TaskBoard · modo demostración</p>
+        <p className="text-sm font-semibold text-[var(--color-brand)]">TaskBoard</p>
         <h1 id="auth-title" className="mt-3 text-2xl font-bold tracking-tight">{isRegister ? "Crear una cuenta" : "Qué bueno verte de nuevo"}</h1>
         <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">{isRegister ? "Organizá tus primeros tickets de desarrollo." : "Ingresá para continuar con tus tickets."}</p>
-        <form className="mt-7 space-y-5" aria-describedby="auth-notice">
+        <form onSubmit={submit} className="mt-7 space-y-5">
           {isRegister && <TextField id="name" label="Nombre" autoComplete="name" />}
           <TextField id="email" label="Correo electrónico" type="email" autoComplete="email" />
           <TextField id="password" label="Contraseña" type="password" autoComplete={isRegister ? "new-password" : "current-password"} />
-          <button type="button" className="w-full rounded-lg bg-[var(--color-brand)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--color-brand-dark)]">
-            {isRegister ? "Crear cuenta" : "Ingresar"}
+          <button type="submit" disabled={busy} className="w-full rounded-lg bg-[var(--color-brand)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--color-brand-dark)] disabled:opacity-50">
+            {busy ? "Procesando…" : isRegister ? "Crear cuenta" : "Ingresar"}
           </button>
         </form>
-        <p id="auth-notice" className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-xs leading-5 text-[var(--color-muted)]">Esta pantalla es visual: todavía no se envían ni se guardan tus datos.</p>
+        {message && <p role="status" className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-sm leading-5">{message} {isRegister && message.startsWith("Cuenta creada") && <Link href="/login" className="underline">Ir al login</Link>}</p>}
         <p className="mt-5 text-center text-sm text-[var(--color-muted)]">
           {isRegister ? "¿Ya tenés cuenta? " : "¿Todavía no tenés cuenta? "}
           <Link href={isRegister ? "/login" : "/registro"} className="font-semibold text-[var(--color-brand)] underline underline-offset-4">{isRegister ? "Ingresá" : "Registrate"}</Link>
