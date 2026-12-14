@@ -1,6 +1,6 @@
 # TaskBoard — Frontend
 
-Frontend de TaskBoard: React, Next.js App Router, TypeScript estricto y Tailwind CSS. Incluye una interfaz demostrativa adaptable con tablero, login y registro visuales. **Todavía no se conecta a la API ni guarda datos**; los tickets son ficticios.
+Frontend de TaskBoard: React, Next.js App Router, TypeScript estricto y Tailwind CSS. Incluye un tablero público con datos ficticios, registro y login reales, y una pantalla privada inicial. El tablero de ejemplo todavía no muestra tickets de la base de datos.
 
 ## Instalación y comandos
 
@@ -27,20 +27,20 @@ Configuración consultada mediante Context7: [instalación de Next.js](https://n
 
 ## Estructura y límites
 
-`src/app/` contiene el layout, estilos globales y páginas `/`, `/login` y `/registro`. `src/components/` contiene el encabezado compartido, el formulario visual de acceso/registro y la tarjeta de ticket. PostCSS integra Tailwind; TypeScript verifica el código.
+`src/app/` contiene el layout, estilos globales, páginas `/`, `/login`, `/registro`, `/mi-tablero` y rutas HTTP internas en `api/`. `src/components/` contiene el encabezado, formulario, tarjeta y estado de conexión. `src/lib/` concentra la comunicación con la API y la sesión. PostCSS integra Tailwind; TypeScript verifica el código.
 
 ## Interfaz actual
 
 - Base visual compartida: colores, tipografía, espaciado, campos, botones y foco visible.
 - Encabezado con navegación a tablero, ingreso y creación de cuenta.
-- Login y registro con campos etiquetados; los botones son demostrativos y no envían información.
+- Login y registro con campos etiquetados; ahora envían datos a rutas internas de Next y muestran errores de la API.
 - Tablero adaptable con los estados `pending`, `in_progress`, `in_review`, `completed` y `blocked`.
 - Aviso visible de que las tarjetas y sus datos son ficticios.
 - Navegación por teclado con enlace para saltar al contenido y foco claramente visible.
 
-Todavía no hay sesión, validación conectada, búsquedas, filtros ni operaciones de tickets. La interfaz no sustituye las autorizaciones del backend.
+La sesión JWT se guarda en una cookie `httpOnly`, `SameSite=Lax` y `Secure` en producción. El token no se expone al código del navegador ni se guarda en `localStorage`. Next consulta `/api/users` con el token para validar la sesión y mostrar el nombre del usuario. `/mi-tablero` requiere sesión válida; si está vencida redirige a login, y si la API está caída muestra un error sin redirigir en bucle. El botón «Salir» borra la cookie. Las mutaciones internas rechazan orígenes distintos al de la aplicación.
 
-Cuando se implemente la integración, el frontend consumirá la API: no accederá a PostgreSQL ni importará modelos o secretos de `api/`. La sesión y la estrategia de comunicación entre aplicaciones se definirán antes del bloque de autenticación. No hay variables de entorno del cliente todavía ni cambios en CORS del backend.
+El navegador se comunica solo con las rutas de Next en su propio origen (`localhost:3001`); Next se comunica con el backend (`localhost:3000` por defecto). Por eso no se necesita cambiar CORS ni exponer el JWT o credenciales de PostgreSQL. `API_BASE_URL` se configura **solo en el servidor de Next**: copiá `client/.env.example` a `client/.env.local` si necesitás otra URL. No uses el prefijo `NEXT_PUBLIC_` para esta variable. En producción configurá la URL interna del backend y serví Next por HTTPS para la cookie segura. `GET /api/health` comprueba la conexión sin escribir datos; el tablero público muestra si la API no responde.
 
 ## Contratos de la API revisados
 
@@ -96,4 +96,4 @@ Filtros combinables: `search` (título/descripción, hasta 200 caracteres), `sta
 
 ## Alcance pendiente
 
-La integración de formularios, sesión segura, conexión HTTP, datos reales de tickets, filtros y permisos visuales se implementará en bloques posteriores. No se ejecutan escrituras contra la base de datos para validar esta interfaz.
+Pendientes: cargar tickets reales en `/mi-tablero`, búsquedas, filtros, edición y permisos visuales. **Registro y login sí escriben/consultan datos reales** cuando los usás; no los pruebes sobre una base que quieras conservar sin revisar el entorno activo.

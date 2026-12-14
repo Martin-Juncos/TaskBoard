@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TicketCard } from "../components/ticket-card";
+import { HealthStatus } from "../components/health-status";
 
 const columns = [
   {
@@ -44,6 +45,7 @@ const columns = [
 export default function HomePage() {
   return (
     <main id="contenido" className="mx-auto max-w-7xl px-5 py-9 sm:px-8 sm:py-12">
+      <HealthStatus />
       <section className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
           <p className="text-sm font-semibold text-[var(--color-brand)]">Tu espacio de desarrollo</p>
