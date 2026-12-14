@@ -1,7 +1,36 @@
-/* Carga las utilidades de Tailwind; el diseño se definirá en el siguiente bloque. */
 @import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --color-ink: #202b3c;
+  --color-muted: #697586;
+  --color-border: #e3e8ef;
+  --color-canvas: #f5f7fa;
+  --color-brand: #4259d6;
+  --color-brand-dark: #3348bd;
+}
+
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+::selection {
+  background: #dbe2ff;
+}
+
+:focus-visible {
+  outline: 3px solid #8da0ff;
+  outline-offset: 3px;
 }

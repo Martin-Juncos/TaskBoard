@@ -31,4 +31,4 @@ npm run dev
 
 El backend usa `http://localhost:3000` por defecto (configurable mediante PORT) y el frontend `http://localhost:3001`. Usá puertos distintos si cambiás la configuración.
 
-El cliente muestra únicamente “TaskBoard”; todavía no consume la API. Consultá [`client/README.md`](./client/README.md) para los contratos revisados y comandos de compilación. Cada aplicación mantiene sus dependencias y lockfile propios; no hay un proyecto npm en la raíz.
+El cliente ofrece una interfaz demostrativa con tablero, login y registro visuales; todavía no consume la API ni guarda datos, y las tarjetas son ficticias. Consultá [`client/README.md`](./client/README.md) para conocer su alcance, los contratos revisados y los comandos. Cada aplicación mantiene sus dependencias y lockfile propios; no hay un proyecto npm en la raíz.
