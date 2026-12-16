@@ -96,10 +96,18 @@ Filtros combinables: `search` (título/descripción, hasta 200 caracteres), `sta
 
 ## Alcance pendiente
 
-Pendientes: búsquedas, filtros y regeneración explícita de sugerencias. Los valores `completed` y `alert` se muestran tal como los entrega la API, sin recalcularlos. La edición no envía campos de sugerencias Git; cambiar el título las conserva. Los desarrolladores solo pueden elegir autoasignarse al crear y tomar tickets libres; los administradores pueden seleccionar otros usuarios. **Registro y login sí escriben/consultan datos reales** cuando los usás; no los pruebes sobre una base que quieras conservar sin revisar el entorno activo.
+Implementados: búsqueda por título/descripción, filtros combinables, limpieza de filtros, sugerencias copiables y regeneración explícita con confirmación. `/usuarios` lista usuarios autenticados; solo administradores ven el selector de roles y cada cambio exige confirmación. Los valores `completed` y `alert` se muestran tal como los entrega la API, sin recalcularlos. La edición no envía campos de sugerencias Git; cambiar el título las conserva. Los desarrolladores solo pueden elegir autoasignarse al crear y tomar tickets libres; los administradores pueden seleccionar otros usuarios. **Registro y login sí escriben/consultan datos reales** cuando los usás; no los pruebes sobre una base que quieras conservar sin revisar el entorno activo.
 
 ## Validación del bloque de tickets
 
 Build verificado y prueba integrada Next → Express → PostgreSQL aprobada sobre DATABASE_URL_TEST aislada: registro, email duplicado, login, CRUD completo, permisos, asignación, completed/alert, conservación de sugerencias Git y logout. Se comprobaron respuestas 200, 201, 400, 401, 403 y 404. Solo se eliminaron los fixtures creados por la prueba, sin truncar tablas. Esta validación ejercita las rutas HTTP reales; no reemplaza una prueba visual de los formularios en el navegador.
 
 Revisión visual en navegador: registro exitoso, login, creación/edición de ticket, conservación de sugerencias Git, selector de estado, ticket inexistente y logout comprobados. Vista móvil de 390 px sin desbordamiento horizontal; navegación Tab con foco visible. Se corrigió un falso error de conexión al limpiar el formulario después de registrar. La eliminación administrativa se validó por HTTP, no visualmente.
+
+## Filtros y funciones complementarias
+
+El tablero permite buscar por título y descripción y combinar estado, prioridad, tipo y responsable. «Mis tickets» significa asignados al usuario autenticado. Los filtros se aplican juntos al pulsar «Aplicar filtros» y se envían a la API; no se recalculan sus reglas en el navegador. «Limpiar filtros» restablece la consulta. La interfaz distingue una base sin tickets de una consulta sin resultados. Combinar «Mis tickets» y «Sin asignar» no devuelve resultados.
+
+El detalle permite copiar rama y commit y regenerar las sugerencias explícitamente, con confirmación, sin cambiar título ni otros campos. El portapapeles necesita un contexto seguro (HTTPS o localhost); ante un bloqueo se informa que se puede copiar manualmente.
+
+La prueba integrada aislada también verificó búsqueda por descripción combinada con estado/prioridad/tipo, filtros de responsable y propios, resultados vacíos, regeneración y cambio de rol permitido/rechazado. Typecheck y build aprobados. Revisión visual aprobada en escritorio y móvil (390 px, sin desbordamiento horizontal): filtros combinados, mensaje sin resultados, limpieza, listado de usuarios, cambio de rol con cuenta administrativa temporal y ausencia de selectores para desarrolladores. Los botones de copiar rama y commit se comprobaron contra el contenido real del portapapeles; la regeneración actualizó las sugerencias y mostró confirmación de éxito.
