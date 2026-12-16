@@ -15,9 +15,11 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Conserva el formulario antes del await: React libera currentTarget al terminar el evento.
+    const form = event.currentTarget;
     setBusy(true);
     setMessage("");
-    const values = new FormData(event.currentTarget);
+    const values = new FormData(form);
     const body = { email: String(values.get("email") ?? "").trim(), password: String(values.get("password") ?? ""), ...(isRegister ? { name: String(values.get("name") ?? "").trim() } : {}) };
     try {
       const response = await fetch(isRegister ? "/api/auth/register" : "/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -26,7 +28,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         setMessage(data.error?.message ?? "No se pudo completar la solicitud.");
       } else if (isRegister) {
         setMessage("Cuenta creada correctamente. Ahora podés ingresar.");
-        event.currentTarget.reset();
+        form.reset();
       } else {
         window.location.assign("/mi-tablero");
       }
