@@ -1,6 +1,6 @@
 # TaskBoard — Frontend
 
-Base mínima del frontend: React, Next.js App Router, TypeScript estricto y Tailwind CSS. La única pantalla muestra **TaskBoard**; todavía no hay login, tablero ni conexión HTTP.
+Frontend de TaskBoard: React, Next.js App Router, TypeScript estricto y Tailwind CSS. Incluye registro y login reales, tablero privado conectado, detalle y formulario compartido de creación/edición. La portada redirige a `/mi-tablero`; ya no hay tickets ficticios.
 
 ## Instalación y comandos
 
@@ -27,9 +27,20 @@ Configuración consultada mediante Context7: [instalación de Next.js](https://n
 
 ## Estructura y límites
 
-`src/app/` contiene `layout.tsx`, `page.tsx` y `globals.css`. PostCSS integra Tailwind; TypeScript verifica el código. No se necesitan carpetas vacías para funciones futuras.
+`src/app/` contiene el layout, estilos globales, páginas `/`, `/login`, `/registro`, `/mi-tablero` y rutas HTTP internas en `api/`. `src/components/` contiene el encabezado, formulario, tarjeta y estado de conexión. `src/lib/` concentra la comunicación con la API y la sesión. PostCSS integra Tailwind; TypeScript verifica el código.
 
-El frontend consume la API: no accede a PostgreSQL ni importa modelos o secretos de `api/`. La sesión y la estrategia de comunicación entre aplicaciones se definirán antes del bloque de autenticación. No hay variables de entorno del cliente todavía, ni cambios en CORS del backend.
+## Interfaz actual
+
+- Base visual compartida: colores, tipografía, espaciado, campos, botones y foco visible.
+- Encabezado con navegación a tablero, ingreso y creación de cuenta.
+- Login y registro con campos etiquetados; ahora envían datos a rutas internas de Next y muestran errores de la API.
+- Tablero conectado con carga, lista vacía, error y reintento; estados `pending`, `in_progress`, `in_review`, `completed` y `blocked`.
+- Detalle en `/tickets/:id`, creación en `/tickets/nuevo`, edición, cambio de estado, toma de tickets libres y eliminación administrativa con confirmación.
+- Navegación por teclado con enlace para saltar al contenido y foco claramente visible.
+
+La sesión JWT se guarda en una cookie `httpOnly`, `SameSite=Lax` y `Secure` en producción. El token no se expone al código del navegador ni se guarda en `localStorage`. Next consulta `/api/users` con el token para validar la sesión y mostrar el nombre del usuario. `/mi-tablero` y `/tickets/:id` requieren sesión válida; si está vencida redirige a login, y si la API está caída muestra un error sin redirigir en bucle. El botón «Salir» borra la cookie. Las mutaciones internas rechazan orígenes distintos al de la aplicación.
+
+El navegador se comunica solo con las rutas de Next en su propio origen (`localhost:3001`); Next se comunica con el backend (`localhost:3000` por defecto). Por eso no se necesita cambiar CORS ni exponer el JWT o credenciales de PostgreSQL. `API_BASE_URL` se configura **solo en el servidor de Next**: copiá `client/.env.example` a `client/.env.local` si necesitás otra URL. No uses el prefijo `NEXT_PUBLIC_` para esta variable. En producción configurá la URL interna del backend y serví Next por HTTPS para la cookie segura. `GET /api/health` comprueba la conexión sin escribir datos; las pantallas privadas muestran si la API no responde.
 
 ## Contratos de la API revisados
 
@@ -83,6 +94,12 @@ Filtros combinables: `search` (título/descripción, hasta 200 caracteres), `sta
 - La interfaz puede ocultar acciones, pero el backend siempre debe validar permisos.
 - Limitación actual: la creación acepta `assigneeId` sin comprobar la regla de autoasignación del developer. No se corregirá silenciosamente en este bloque; deberá revisarse antes de habilitar ese selector.
 
-## Alcance de este bloque
+## Alcance pendiente
 
-Base inicial y documentación únicamente. Pendientes: diseño, formularios, sesión segura, conexión HTTP y pantallas de tickets. No se ejecutan escrituras contra la base de datos para validar esta pantalla.
+Pendientes: búsquedas, filtros y regeneración explícita de sugerencias. Los valores `completed` y `alert` se muestran tal como los entrega la API, sin recalcularlos. La edición no envía campos de sugerencias Git; cambiar el título las conserva. Los desarrolladores solo pueden elegir autoasignarse al crear y tomar tickets libres; los administradores pueden seleccionar otros usuarios. **Registro y login sí escriben/consultan datos reales** cuando los usás; no los pruebes sobre una base que quieras conservar sin revisar el entorno activo.
+
+## Validación del bloque de tickets
+
+Build verificado y prueba integrada Next → Express → PostgreSQL aprobada sobre DATABASE_URL_TEST aislada: registro, email duplicado, login, CRUD completo, permisos, asignación, completed/alert, conservación de sugerencias Git y logout. Se comprobaron respuestas 200, 201, 400, 401, 403 y 404. Solo se eliminaron los fixtures creados por la prueba, sin truncar tablas. Esta validación ejercita las rutas HTTP reales; no reemplaza una prueba visual de los formularios en el navegador.
+
+Revisión visual en navegador: registro exitoso, login, creación/edición de ticket, conservación de sugerencias Git, selector de estado, ticket inexistente y logout comprobados. Vista móvil de 390 px sin desbordamiento horizontal; navegación Tab con foco visible. Se corrigió un falso error de conexión al limpiar el formulario después de registrar. La eliminación administrativa se validó por HTTP, no visualmente.

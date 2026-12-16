@@ -31,4 +31,4 @@ npm run dev
 
 El backend usa `http://localhost:3000` por defecto (configurable mediante PORT) y el frontend `http://localhost:3001`. Usá puertos distintos si cambiás la configuración.
 
-El cliente muestra únicamente “TaskBoard”; todavía no consume la API. Consultá [`client/README.md`](./client/README.md) para los contratos revisados y comandos de compilación. Cada aplicación mantiene sus dependencias y lockfile propios; no hay un proyecto npm en la raíz.
+Login, registro y tickets se conectan a la API mediante rutas internas de Next. `/mi-tablero` muestra tickets reales; `/tickets/nuevo` y `/tickets/:id` permiten crear, consultar y editar según permisos. Consultá [`client/README.md`](./client/README.md) para configurar `API_BASE_URL` y conocer el alcance actual. Cada aplicación mantiene sus dependencias y lockfile propios; no hay un proyecto npm en la raíz.
