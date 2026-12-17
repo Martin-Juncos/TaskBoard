@@ -1,6 +1,13 @@
 import type { RequestHandler } from "express";
+import { HttpError } from "../errors/http-error";
 import type { LoginUserService } from "../services/login-user-service";
 import type { RegisterUserService } from "../services/register-user-service";
+
+// Reutiliza el perfil que el middleware ya consultó con el token verificado.
+export const getCurrentUser: RequestHandler = (request, response) => {
+  if (!request.user) throw new HttpError(401, "TOKEN_REQUERIDO", "Se requiere un token Bearer válido.");
+  response.set("Cache-Control", "no-store").json(request.user);
+};
 
 // Adapta el caso de uso de registro a la respuesta HTTP sin incluir lógica de persistencia.
 export function createRegisterUserController(

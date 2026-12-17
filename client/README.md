@@ -33,14 +33,15 @@ En el tablero, arrastrá un ticket asignado a vos a otra columna para guardar su
 
 ## Interfaz actual
 
-- Base visual compartida: colores, tipografía, espaciado, campos, botones y foco visible.
-- Encabezado con navegación a tablero, ingreso y creación de cuenta.
+- Fondo crema `#F4F2E3` y Space Mono local para la marca y el título del tablero. `public/` incluye el logo y las fuentes; React Icons acompaña las etiquetas sin reemplazarlas.
+- La cabecera privada enlaza a Tablero y Usuarios e incluye la opción de salir. Ingreso y registro no muestran esa navegación.
 - Login y registro con campos etiquetados; ahora envían datos a rutas internas de Next y muestran errores de la API.
 - Tablero conectado con carga, lista vacía, error y reintento; estados `pending`, `in_progress`, `in_review`, `completed` y `blocked`.
+- Búsqueda y filtros a la izquierda en escritorio, y arriba del tablero en pantallas chicas.
 - Detalle en `/tickets/:id`, creación en `/tickets/nuevo`, edición, cambio de estado, toma de tickets libres y eliminación administrativa con confirmación.
 - Navegación por teclado con enlace para saltar al contenido y foco claramente visible.
 
-La sesión JWT se guarda en una cookie `httpOnly`, `SameSite=Lax` y `Secure` en producción. El token no se expone al código del navegador ni se guarda en `localStorage`. Next consulta `/api/users` con el token para validar la sesión y mostrar el nombre del usuario. `/mi-tablero` y `/tickets/:id` requieren sesión válida; si está vencida redirige a login, y si la API está caída muestra un error sin redirigir en bucle. El botón «Salir» borra la cookie. Las mutaciones internas rechazan orígenes distintos al de la aplicación.
+La sesión JWT se guarda en una cookie `httpOnly`, `SameSite=Lax` y `Secure` en producción. El token no se expone al código del navegador ni se guarda en `localStorage`. Next consulta `/api/auth/me` con el token para validar la sesión y obtener solo el perfil del usuario actual. `/mi-tablero` y `/tickets/:id` requieren sesión válida; si está vencida redirige a login, y si la API está caída muestra un error sin redirigir en bucle. El botón «Salir» borra la cookie. Las mutaciones internas rechazan orígenes distintos al de la aplicación.
 
 El navegador se comunica solo con las rutas de Next en su propio origen (`localhost:3001`); Next se comunica con el backend (`localhost:3000` por defecto). Por eso no se necesita cambiar CORS ni exponer el JWT o credenciales de PostgreSQL. `API_BASE_URL` se configura **solo en el servidor de Next**: copiá `client/.env.example` a `client/.env.local` si necesitás otra URL. No uses el prefijo `NEXT_PUBLIC_` para esta variable. En producción configurá la URL interna del backend y serví Next por HTTPS para la cookie segura. `GET /api/health` comprueba la conexión sin escribir datos; las pantallas privadas muestran si la API no responde.
 
@@ -58,9 +59,10 @@ Todas las rutas de tickets y usuarios requieren `Authorization: Bearer <token>`.
 | `POST /api/auth/register` | `{ name, email, password }` | `201`, usuario con id, name, email, role y fechas; nunca hash. El rol inicial es developer. |
 | `POST /api/auth/login` | `{ email, password }` | `200`, **solo `{ token }`**, no un objeto de usuario. |
 | `GET /api/users` | Bearer JWT | `200`, array de `{ id, name, email, role }`. |
+| `GET /api/auth/me` | Bearer JWT | `200`, perfil actual `{ id, name, email, role }`; `401` sin sesión válida. |
 | `PATCH /api/users/:id/role` | `{ role: "admin" o "developer" }` | `200`, usuario público actualizado; solo administradores. |
 
-Registro exige nombre, email válido y contraseña; duplicados responden `400`. Login inválido responde `401` sin distinguir email inexistente de contraseña incorrecta. El JWT identifica al usuario por `sub` y contiene el rol; decodificarlo en la interfaz no sustituye la verificación del backend. No existe una ruta `/me` actual: no asumir que está disponible.
+Registro exige nombre, email válido y contraseña; duplicados responden `400`. Login inválido responde `401` sin distinguir email inexistente de contraseña incorrecta. `GET /api/auth/me` verifica el JWT y devuelve el perfil con el rol vigente. El cliente no decodifica el JWT ni usa el listado de usuarios para resolver la sesión.
 
 ### Tickets
 
@@ -125,7 +127,7 @@ La prueba integrada aislada también verificó búsqueda por descripción combin
 - Etiquetas en los campos, foco visible y enlace de salto al contenido; vistas de escritorio y móvil de 390 px sin desbordamiento en los escenarios probados. Es una revisión básica, no una certificación WCAG ni una prueba exhaustiva con lectores de pantalla.
 - Git no incluye `.env`, tokens, `node_modules`, compilados, tests o AGENTS locales; los `.env.example` solo documentan configuración. No se revisó todo el historial Git.
 
-Las pruebas usan una API temporal conectada explícitamente a `DATABASE_URL_TEST`, verificando nombre `_test` y diferencia con desarrollo. Solo se limpian los datos creados por cada prueba, sin truncar tablas. Los scripts de pruebas permanecen locales según el acuerdo del proyecto.
+Las pruebas integradas del cliente usan una API temporal conectada explícitamente a `DATABASE_URL_TEST`, verificando que el nombre termine en `_test` y sea distinto al de desarrollo. Esos scripts limpian solo sus propios datos. La suite de integración del backend es independiente y vacía sus tablas de prueba entre casos: ejecutala únicamente contra una base aislada y descartable. Los scripts de pruebas permanecen locales según el acuerdo del proyecto.
 
 ### Hallazgos y límites pendientes
 

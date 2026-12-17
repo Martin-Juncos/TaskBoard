@@ -265,6 +265,10 @@ Solicitud:
 
 ### Usuarios
 
+#### `GET /api/auth/me`
+
+Devuelve `200` con `{ id, name, email, role }` del usuario identificado por el token Bearer. Usa el rol vigente de la base, nunca devuelve el hash de contraseña y no se guarda en caché. Sin un token válido responde `401`.
+
 #### `GET /api/users`
 
 No lleva cuerpo. Cualquier usuario autenticado puede listar usuarios.
@@ -468,6 +472,8 @@ src/
 │  ├─ login-user-service.ts
 │  ├─ register-user-service.ts
 │  ├─ ticket-authorization.ts
+│  ├─ ticket-data.ts
+│  ├─ ticket-query-service.ts
 │  ├─ ticket-service.ts
 │  └─ user-service.ts
 ├─ types/
@@ -510,6 +516,8 @@ src/
 | `utils/`                            | JWT, campos calculados y sugerencias auxiliares.                        |
 
 `node_modules/` y `dist/` son directorios generados localmente: no son código fuente ni se versionan.
+
+`createApplication`, en `app.ts`, es el único punto de composición: lo usan el servidor y las pruebas de integración locales. Para tickets, `ticket-service.ts` reúne las escrituras, `ticket-query-service.ts` las consultas y `ticket-data.ts` comparte la búsqueda por ID y el armado de respuestas. Los permisos están en `ticket-authorization.ts` y las reglas de validación comunes a creación y edición en `validation/ticket.ts`.
 
 ## Seguridad de dependencias
 

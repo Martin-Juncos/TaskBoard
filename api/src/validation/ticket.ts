@@ -43,22 +43,11 @@ export function validateTicketStatusInput(input: unknown): TicketStatus {
 // Valida los datos públicos del ticket antes de que el servicio intente guardarlos.
 export function validateCreateTicketInput(input: unknown): CreateTicketInput {
   const body = isRecord(input) ? input : {};
-  const title = typeof body.title === "string" ? body.title.trim() : "";
-  if (!title || title.length > 200) {
-    throw validationError("El título es obligatorio y debe tener como máximo 200 caracteres.");
-  }
-  if (!isOneOf(TICKET_TYPES, body.type)) {
-    throw validationError("El tipo debe ser feature, bug o task.");
-  }
-  if (!isOneOf(TICKET_PRIORITIES, body.priority)) {
-    throw validationError("La prioridad debe ser low, medium, high o urgent.");
-  }
-  if (!isOneOf(TICKET_STATUSES, body.status)) {
-    throw validationError("El estado del ticket no es válido.");
-  }
-  if (typeof body.dueDate !== "string" || !isValidDateOnly(body.dueDate)) {
-    throw validationError("La fecha límite debe ser una fecha real con formato YYYY-MM-DD.");
-  }
+  const title = validateTitle(body.title);
+  const type = validateType(body.type);
+  const priority = validatePriority(body.priority);
+  const status = validateTicketStatusInput(body);
+  const dueDate = validateDueDate(body.dueDate);
 
   const description = optionalText(body, "description", 10000) ?? null;
   const assigneeId = optionalId(body.assigneeId);
@@ -66,10 +55,10 @@ export function validateCreateTicketInput(input: unknown): CreateTicketInput {
   return {
     title,
     description,
-    type: body.type,
-    priority: body.priority,
-    status: body.status,
-    dueDate: body.dueDate,
+    type,
+    priority,
+    status,
+    dueDate,
     assigneeId,
     branchType: optionalEnum(body, "branchType", BRANCH_TYPES),
     branchName: optionalText(body, "branchName", 255),
@@ -84,35 +73,11 @@ export function validateUpdateTicketInput(input: unknown): UpdateTicketInput {
   const body = isRecord(input) ? input : {};
   const changes: UpdateTicketInput = {};
 
-  if (Object.hasOwn(body, "title")) {
-    const title = typeof body.title === "string" ? body.title.trim() : "";
-    if (!title || title.length > 200) {
-      throw validationError("El título es obligatorio y debe tener como máximo 200 caracteres.");
-    }
-    changes.title = title;
-  }
-  if (Object.hasOwn(body, "type")) {
-    if (!isOneOf(TICKET_TYPES, body.type))
-      throw validationError("El tipo debe ser feature, bug o task.");
-    changes.type = body.type;
-  }
-  if (Object.hasOwn(body, "priority")) {
-    if (!isOneOf(TICKET_PRIORITIES, body.priority)) {
-      throw validationError("La prioridad debe ser low, medium, high o urgent.");
-    }
-    changes.priority = body.priority;
-  }
-  if (Object.hasOwn(body, "status")) {
-    if (!isOneOf(TICKET_STATUSES, body.status))
-      throw validationError("El estado del ticket no es válido.");
-    changes.status = body.status;
-  }
-  if (Object.hasOwn(body, "dueDate")) {
-    if (typeof body.dueDate !== "string" || !isValidDateOnly(body.dueDate)) {
-      throw validationError("La fecha límite debe ser una fecha real con formato YYYY-MM-DD.");
-    }
-    changes.dueDate = body.dueDate;
-  }
+  if (Object.hasOwn(body, "title")) changes.title = validateTitle(body.title);
+  if (Object.hasOwn(body, "type")) changes.type = validateType(body.type);
+  if (Object.hasOwn(body, "priority")) changes.priority = validatePriority(body.priority);
+  if (Object.hasOwn(body, "status")) changes.status = validateTicketStatusInput(body);
+  if (Object.hasOwn(body, "dueDate")) changes.dueDate = validateDueDate(body.dueDate);
   if (Object.hasOwn(body, "description"))
     changes.description = optionalText(body, "description", 10000);
   if (Object.hasOwn(body, "assigneeId")) changes.assigneeId = optionalId(body.assigneeId);
@@ -130,6 +95,37 @@ export function validateUpdateTicketInput(input: unknown): UpdateTicketInput {
   if (Object.keys(changes).length === 0)
     throw validationError("Enviá al menos un campo editable del ticket.");
   return changes;
+}
+
+// Comparte las reglas de los campos obligatorios con la edición parcial.
+function validateTitle(value: unknown): string {
+  const title = typeof value === "string" ? value.trim() : "";
+  if (!title || title.length > 200) {
+    throw validationError("El título es obligatorio y debe tener como máximo 200 caracteres.");
+  }
+  return title;
+}
+
+function validateType(value: unknown): TicketType {
+  if (!isOneOf(TICKET_TYPES, value)) {
+    throw validationError("El tipo debe ser feature, bug o task.");
+  }
+  return value;
+}
+
+function validatePriority(value: unknown): TicketPriority {
+  if (!isOneOf(TICKET_PRIORITIES, value)) {
+    throw validationError("La prioridad debe ser low, medium, high o urgent.");
+  }
+  return value;
+}
+
+function validateDueDate(value: unknown): string {
+  if (typeof value !== "string" || !isValidDateOnly(value)) {
+    throw validationError("La fecha límite debe ser una fecha real con formato YYYY-MM-DD.");
+  }
+
+  return value;
 }
 
 // Rechaza propiedades opcionales que no sean texto, no respeten el máximo o no puedan ser nulas.
