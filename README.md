@@ -43,4 +43,4 @@ Ejecutá `neon deploy` desde la raíz del proyecto vinculado para actualizar el 
 
 Para las migraciones, usá la conexión directa `DATABASE_URL_UNPOOLED` en lugar de la conexión con pool. Verificá la rama y la base de destino antes de aplicar migraciones. En el hosting de la API, configurá `DATABASE_URL` como secreto; no la agregues al frontend.
 
-*Hecho con mucho ☕ y ♥️ por el Profe Mercho*
+  Hecho con mucho ☕ y ♥️ por el Profe Mercho
