@@ -2,12 +2,12 @@
 
 :root {
   color-scheme: light;
-  --color-ink: #202b3c;
-  --color-muted: #697586;
-  --color-border: #e3e8ef;
-  --color-canvas: #f5f7fa;
-  --color-brand: #4259d6;
-  --color-brand-dark: #3348bd;
+  --color-ink: #111111;
+  --color-muted: #45443e;
+  --color-border: #111111;
+  --color-canvas: #f4f2e3;
+  --color-brand: #111111;
+  --color-brand-dark: #30302c;
 }
 
 * {
@@ -27,10 +27,10 @@ input {
 }
 
 ::selection {
-  background: #dbe2ff;
+  background: #dedbc9;
 }
 
 :focus-visible {
-  outline: 3px solid #8da0ff;
+  outline: 3px solid #5b594d;
   outline-offset: 3px;
 }

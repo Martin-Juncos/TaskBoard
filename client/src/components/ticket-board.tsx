@@ -69,7 +69,7 @@ export function TicketBoard({ userId }: { userId: number }) {
   }
 
   return <main id="contenido" className="mx-auto max-w-[100rem] px-5 py-8 sm:px-8">
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><h1 className="text-3xl font-bold">Tablero de tickets</h1><Link className="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-4 py-3 text-white" href="/tickets/nuevo"><FiPlus aria-hidden="true" />Nuevo ticket</Link></div>
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><h1 className="text-3xl font-bold" style={{ fontFamily: "var(--font-space-mono)" }}>Tablero de tickets</h1><Link className="inline-flex items-center gap-2 border-2 border-black bg-black px-4 py-3 text-white" href="/tickets/nuevo"><FiPlus aria-hidden="true" />Nuevo ticket</Link></div>
     <div className="grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)]">
       <aside className="lg:sticky lg:top-4" aria-label="Búsqueda y filtros">
         <TicketFilters onApply={setQuery} />
@@ -83,7 +83,7 @@ export function TicketBoard({ userId }: { userId: number }) {
       <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-5">
         {columns.map(status => (
           <section key={status} aria-label={statuses[status]}
-            className={`min-h-24 rounded-xl p-3 ${target === status ? "bg-indigo-50 ring-2 ring-indigo-500" : "bg-slate-100"}`}
+            className={`min-h-24 border-2 border-black p-3 ${target === status ? "bg-[#e6e2cc] ring-2 ring-black" : "bg-[#eeecdf]"}`}
             onDragOver={event => {
               if (!dragged || dragged.status === status || moving) return;
               event.preventDefault();
@@ -96,14 +96,14 @@ export function TicketBoard({ userId }: { userId: number }) {
             }}
             onDrop={event => { if (dragged) void moveTicket(event, status); }}
           >
-            <h2 className="mb-3 flex items-center gap-2 font-bold">{(() => { const Icon = statusIcons[status]; return <Icon aria-hidden="true" className="shrink-0 text-indigo-700" />; })()}{statuses[status]}</h2>
+            <h2 className="mb-3 flex items-center gap-2 font-bold">{(() => { const Icon = statusIcons[status]; return <Icon aria-hidden="true" className="shrink-0" />; })()}{statuses[status]}</h2>
             <div className="space-y-3">
               {tickets.filter(ticket => ticket.status === status).map(ticket => {
                 const canDrag = ticket.assigneeId === userId && !moving;
                 return (
                   <article key={ticket.id} draggable={canDrag}
                     onDragStart={event => startDrag(event, ticket)} onDragEnd={endDrag}
-                    className={`rounded-xl border border-slate-200 bg-white p-4 ${canDrag ? "cursor-grab active:cursor-grabbing" : ""} ${dragged?.id === ticket.id ? "opacity-60" : ""}`}
+                    className={`border border-black bg-white p-4 ${canDrag ? "cursor-grab active:cursor-grabbing" : ""} ${dragged?.id === ticket.id ? "opacity-60" : ""}`}
                   >
                     <Link draggable={false} className="font-semibold underline" href={`/tickets/${ticket.id}`}>{ticket.title}</Link>
                     <p className="mt-2 text-sm">{ticket.priority} · {ticket.dueDate}</p>
