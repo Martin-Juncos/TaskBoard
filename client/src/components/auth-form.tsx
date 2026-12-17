@@ -46,10 +46,10 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   return (
     <main id="contenido" className="mx-auto flex min-h-dvh max-w-7xl items-center justify-center px-5 py-8 sm:px-8 sm:py-12">
-      <section aria-labelledby="auth-title" className="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-white p-7 shadow-sm sm:p-9">
+        <section aria-labelledby="auth-title" className="w-full max-w-md border-2 border-[var(--color-border)] bg-white p-7 sm:p-9">
         <div className="mb-6 flex items-center justify-center gap-3" aria-label="TaskBoard">
           <Image src="/taskboard-icon.png" alt="" aria-hidden="true" width={48} height={48} className="size-12 object-contain" priority />
-          <span className="text-2xl font-bold tracking-tight text-[var(--color-ink)] sm:text-3xl">TaskBoard</span>
+          <span className="text-2xl font-bold tracking-tight text-[var(--color-ink)] sm:text-3xl" style={{ fontFamily: "var(--font-space-mono)" }}>TaskBoard</span>
         </div>
         <h1 id="auth-title" className="mt-3 text-2xl font-bold tracking-tight">{isRegister ? "Crear una cuenta" : "Qué bueno verte de nuevo"}</h1>
         <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">{isRegister ? "Organizá tus primeros tickets de desarrollo." : "Ingresá para continuar con tus tickets."}</p>
@@ -57,7 +57,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           {isRegister && <TextField id="name" label="Nombre" autoComplete="name" />}
           <TextField id="email" label="Correo electrónico" type="email" autoComplete="email" />
           <TextField id="password" label="Contraseña" type="password" autoComplete={isRegister ? "new-password" : "current-password"} />
-          <button type="submit" disabled={busy} className="w-full rounded-lg bg-[var(--color-brand)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--color-brand-dark)] disabled:opacity-50">
+          <button type="submit" disabled={busy} className="w-full border-2 border-black bg-[var(--color-brand)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--color-brand-dark)] disabled:opacity-50">
             {busy ? "Procesando…" : isRegister ? "Crear cuenta" : "Ingresar"}
           </button>
         </form>

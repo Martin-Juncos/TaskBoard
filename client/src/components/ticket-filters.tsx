@@ -19,7 +19,7 @@ export function TicketFilters({ onApply }: { onApply: (query: string) => void })
     for (const [key, value] of new FormData(event.currentTarget)) if (String(value).trim()) query.set(key, String(value).trim());
     onApply(query.toString());
   }
-  return <form onSubmit={apply} className="mb-6 space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:mb-0" aria-label="Filtros de tickets">
+  return <form onSubmit={apply} className="mb-6 space-y-4 border-2 border-[var(--color-border)] bg-white p-4 lg:mb-0" aria-label="Filtros de tickets">
     <label className="block">Buscar en título y descripción<span className="relative mt-1 block"><FiSearch aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" /><input name="search" type="search" maxLength={200} className="block w-full rounded border py-2 pl-9 pr-3" /></span></label>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
       <label>Estado<select name="status" className="block w-full rounded border p-2"><option value="">Todos</option>{Object.entries(statuses).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
@@ -30,6 +30,6 @@ export function TicketFilters({ onApply }: { onApply: (query: string) => void })
     <div className="flex flex-wrap gap-4"><label><input name="mine" value="true" type="checkbox" /> Mis tickets (asignados a mí)</label><label><input name="unassigned" value="true" type="checkbox" /> Sin asignar</label></div>
     <p className="text-sm text-slate-600">Los filtros se combinan. «Mis tickets» y «Sin asignar» juntos no devuelven resultados.</p>
     {error && <p role="status">{error}</p>}
-    <div className="flex flex-wrap items-center gap-3"><button className="inline-flex items-center gap-2 rounded bg-indigo-700 px-4 py-2 text-white"><FiFilter aria-hidden="true" />Aplicar filtros</button><button type="reset" onClick={() => onApply("")} className="inline-flex items-center gap-2 rounded px-2 py-2 underline"><FiX aria-hidden="true" />Limpiar filtros</button></div>
+    <div className="flex flex-wrap items-center gap-3"><button className="inline-flex items-center gap-2 border-2 border-black bg-black px-4 py-2 text-white"><FiFilter aria-hidden="true" />Aplicar filtros</button><button type="reset" onClick={() => onApply("")} className="inline-flex items-center gap-2 border-2 border-black bg-white px-3 py-2"><FiX aria-hidden="true" />Limpiar filtros</button></div>
   </form>;
 }

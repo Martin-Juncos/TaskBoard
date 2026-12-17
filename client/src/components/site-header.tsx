@@ -9,9 +9,9 @@ export async function SiteHeader() {
   if (!user) return null;
 
   return (
-    <header className="border-b border-[var(--color-border)] bg-white">
+    <header className="border-b-2 border-[var(--color-border)] bg-[var(--color-canvas)]">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-        <div className="flex items-center gap-3 font-bold tracking-tight text-[var(--color-ink)]">
+        <div className="flex items-center gap-3 font-bold tracking-tight text-[var(--color-ink)]" style={{ fontFamily: "var(--font-space-mono)" }}>
           <img src="/taskboard-icon.png" alt="" aria-hidden="true" width="40" height="40" className="size-10 object-contain" />
           <span>TaskBoard</span>
         </div>
