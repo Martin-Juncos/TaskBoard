@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FiGrid, FiUsers } from "react-icons/fi";
 import { getSessionUser } from "../lib/session";
 import { LogoutButton } from "./logout-button";
 
@@ -11,13 +12,13 @@ export async function SiteHeader() {
     <header className="border-b border-[var(--color-border)] bg-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
         <div className="flex items-center gap-3 font-bold tracking-tight text-[var(--color-ink)]">
-          <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-[var(--color-brand)] text-white">T</span>
+          <img src="/taskboard-icon.png" alt="" aria-hidden="true" width="40" height="40" className="size-10 object-contain" />
           <span>TaskBoard</span>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm font-medium sm:gap-5">
           <nav aria-label="Navegación principal" className="flex items-center gap-2">
-            <Link href="/mi-tablero" className="rounded-lg px-3 py-2 hover:bg-slate-50">Tablero</Link>
-            <Link href="/usuarios" className="rounded-lg px-3 py-2 hover:bg-slate-50">Usuarios</Link>
+            <Link href="/mi-tablero" className="inline-flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-slate-50"><FiGrid aria-hidden="true" />Tablero</Link>
+            <Link href="/usuarios" className="inline-flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-slate-50"><FiUsers aria-hidden="true" />Usuarios</Link>
           </nav>
           <span className="hidden text-[var(--color-muted)] sm:inline">{user.name}</span>
           <LogoutButton />
