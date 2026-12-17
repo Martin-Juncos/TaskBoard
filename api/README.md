@@ -514,3 +514,7 @@ src/
 ## Seguridad de dependencias
 
 Antes de una entrega, ejecutá `npm audit` para revisar las vulnerabilidades conocidas de las versiones instaladas. No uses `npm audit fix --force` sin revisar antes el impacto de las actualizaciones incompatibles en Sequelize y TypeScript.
+
+### Seguridad de asignación al crear
+
+El servicio de creación recibe la identidad completa autenticada. Un developer puede crear un ticket sin responsable o asignárselo a sí mismo; asignarlo a otra persona devuelve 403 antes de guardar. Admin puede asignar a otros usuarios. La actualización puntual de cross-spawn a 7.1.2 elimina el aviso crítico detectado; la auditoría aún registra siete avisos moderados en dependencias de Sequelize/CLI, pendientes de evaluación sin actualizaciones incompatibles automáticas.

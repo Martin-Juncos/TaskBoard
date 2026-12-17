@@ -30,7 +30,7 @@ async function handle(request: Request, context: Context) {
         if (value !== null) query.set(key, value);
       }
     }
-    return Response.json(await apiRequest(`/api/${path}${query.size ? `?${query}` : ""}`, { method, body, headers: { Authorization: `Bearer ${token}` } }), { status: method === "POST" && path === "tickets" ? 201 : 200 });
+    return Response.json(await apiRequest(`/api/${path}${query.size ? `?${query}` : ""}`, { method, body, headers: { Authorization: `Bearer ${token}` } }), { status: method === "POST" && path === "tickets" ? 201 : 200, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const response = errorResponse(error);
     if (error instanceof ApiError && error.status === 401) (await cookies()).delete(SESSION_COOKIE);

@@ -20,7 +20,7 @@ export function createCreateTicketController(
       return;
     }
     try {
-      response.status(201).json(await service.execute(request.body, request.user.id));
+      response.status(201).json(await service.execute(request.body, request.user));
     } catch (error) {
       next(error);
     }

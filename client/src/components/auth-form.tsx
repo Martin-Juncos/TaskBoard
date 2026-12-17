@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 type AuthFormProps = {
   mode: "login" | "register";
@@ -12,9 +12,12 @@ export function AuthForm({ mode }: AuthFormProps) {
   const isRegister = mode === "register";
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (inFlight.current) return;
+    inFlight.current = true;
     // Conserva el formulario antes del await: React libera currentTarget al terminar el evento.
     const form = event.currentTarget;
     setBusy(true);
@@ -35,6 +38,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     } catch {
       setMessage("No se pudo conectar. Intentá de nuevo cuando el servidor esté disponible.");
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }

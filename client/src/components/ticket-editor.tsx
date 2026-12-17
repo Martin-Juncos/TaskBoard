@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { TicketSuggestions } from "./ticket-suggestions";
 import type { SessionUser } from "../lib/session";
@@ -12,6 +12,7 @@ export function TicketEditor({ id, user }: { id?: string; user: SessionUser }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(Boolean(id));
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   async function load() {
     setError(""); setLoading(Boolean(id));
     try {
@@ -25,9 +26,11 @@ export function TicketEditor({ id, user }: { id?: string; user: SessionUser }) {
   const canEdit = !ticket || admin || ticket.createdById === user.id || ticket.assigneeId === user.id;
   const canStatus = !ticket || admin || ticket.assigneeId === user.id || ticket.assigneeId === null;
   async function action(path: string, method: string, body?: unknown) {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true); setError("");
     try { await boardRequest(path, method, body); window.location.assign("/mi-tablero"); }
-    catch (error) { setError(error instanceof Error ? error.message : "No se pudo guardar."); setBusy(false); }
+    catch (error) { setError(error instanceof Error ? error.message : "No se pudo guardar."); inFlight.current = false; setBusy(false); }
   }
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
