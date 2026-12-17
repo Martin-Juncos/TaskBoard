@@ -2,6 +2,7 @@ import type { RequestHandler } from "express";
 import type { AppConfig } from "../config/env";
 import { HttpError } from "../errors/http-error";
 import type { UserRepository } from "../repositories/user-repository";
+import { toPublicUser } from "../services/user-service";
 import { verifyAccessToken } from "../utils/jwt";
 
 type UserLookup = Pick<UserRepository, "findById">;
@@ -32,7 +33,7 @@ export function createAuthenticationMiddleware(
       }
 
       // Usa el rol actual de la base para que un cambio de permisos no dependa de un token viejo.
-      request.user = { id: user.id, role: user.role };
+      request.user = toPublicUser(user);
       next();
     } catch (error) {
       // El manejador global mantiene el formato común para tokens inválidos y otros errores.

@@ -40,7 +40,7 @@ En el tablero, arrastrá un ticket asignado a vos a otra columna para guardar su
 - Detalle en `/tickets/:id`, creación en `/tickets/nuevo`, edición, cambio de estado, toma de tickets libres y eliminación administrativa con confirmación.
 - Navegación por teclado con enlace para saltar al contenido y foco claramente visible.
 
-La sesión JWT se guarda en una cookie `httpOnly`, `SameSite=Lax` y `Secure` en producción. El token no se expone al código del navegador ni se guarda en `localStorage`. Next consulta `/api/users` con el token para validar la sesión y mostrar el nombre del usuario. `/mi-tablero` y `/tickets/:id` requieren sesión válida; si está vencida redirige a login, y si la API está caída muestra un error sin redirigir en bucle. El botón «Salir» borra la cookie. Las mutaciones internas rechazan orígenes distintos al de la aplicación.
+La sesión JWT se guarda en una cookie `httpOnly`, `SameSite=Lax` y `Secure` en producción. El token no se expone al código del navegador ni se guarda en `localStorage`. Next consulta `/api/auth/me` con el token para validar la sesión y obtener solo el perfil del usuario actual. `/mi-tablero` y `/tickets/:id` requieren sesión válida; si está vencida redirige a login, y si la API está caída muestra un error sin redirigir en bucle. El botón «Salir» borra la cookie. Las mutaciones internas rechazan orígenes distintos al de la aplicación.
 
 El navegador se comunica solo con las rutas de Next en su propio origen (`localhost:3001`); Next se comunica con el backend (`localhost:3000` por defecto). Por eso no se necesita cambiar CORS ni exponer el JWT o credenciales de PostgreSQL. `API_BASE_URL` se configura **solo en el servidor de Next**: copiá `client/.env.example` a `client/.env.local` si necesitás otra URL. No uses el prefijo `NEXT_PUBLIC_` para esta variable. En producción configurá la URL interna del backend y serví Next por HTTPS para la cookie segura. `GET /api/health` comprueba la conexión sin escribir datos; las pantallas privadas muestran si la API no responde.
 
@@ -58,6 +58,7 @@ Todas las rutas de tickets y usuarios requieren `Authorization: Bearer <token>`.
 | `POST /api/auth/register` | `{ name, email, password }` | `201`, usuario con id, name, email, role y fechas; nunca hash. El rol inicial es developer. |
 | `POST /api/auth/login` | `{ email, password }` | `200`, **solo `{ token }`**, no un objeto de usuario. |
 | `GET /api/users` | Bearer JWT | `200`, array de `{ id, name, email, role }`. |
+| `GET /api/auth/me` | Bearer JWT | `200`, perfil actual `{ id, name, email, role }`; `401` sin sesión válida. |
 | `PATCH /api/users/:id/role` | `{ role: "admin" o "developer" }` | `200`, usuario público actualizado; solo administradores. |
 
 Registro exige nombre, email válido y contraseña; duplicados responden `400`. Login inválido responde `401` sin distinguir email inexistente de contraseña incorrecta. El JWT identifica al usuario por `sub` y contiene el rol; decodificarlo en la interfaz no sustituye la verificación del backend. No existe una ruta `/me` actual: no asumir que está disponible.

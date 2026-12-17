@@ -12,12 +12,7 @@ export interface PublicUser {
 }
 
 // Quita campos privados antes de devolver los datos del modelo a la API.
-function toPublicUser(user: {
-  id: number;
-  name: string;
-  email: string;
-  role: UserRole;
-}): PublicUser {
+export function toPublicUser(user: PublicUser): PublicUser {
   return { id: user.id, name: user.name, email: user.email, role: user.role };
 }
 
