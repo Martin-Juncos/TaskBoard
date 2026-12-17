@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRef, useState, type FormEvent } from "react";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import { TaskBoardName } from "./taskboard-name";
 
 type AuthFormProps = {
@@ -14,6 +15,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   const isRegister = mode === "register";
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const inFlight = useRef(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -34,6 +36,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       } else if (isRegister) {
         setMessage("Cuenta creada correctamente. Ahora podés ingresar.");
         form.reset();
+        setShowPassword(false);
       } else {
         window.location.assign("/mi-tablero");
       }
@@ -57,7 +60,16 @@ export function AuthForm({ mode }: AuthFormProps) {
         <form onSubmit={submit} className="mt-7 space-y-5">
           {isRegister && <TextField id="name" label="Nombre" autoComplete="name" />}
           <TextField id="email" label="Correo electrónico" type="email" autoComplete="email" />
-          <TextField id="password" label="Contraseña" type="password" autoComplete={isRegister ? "new-password" : "current-password"} />
+          <div className="space-y-2">
+            <label htmlFor="password" className="block text-sm font-medium">Contraseña</label>
+            <div className="relative">
+              {/* Alternar el tipo mantiene el valor y no envía el formulario. */}
+              <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={isRegister ? "new-password" : "current-password"} required className="w-full rounded-lg border border-[var(--color-border)] bg-white py-3 pl-3.5 pr-12 text-sm [&::-ms-reveal]:hidden" />
+              <button type="button" onClick={() => setShowPassword(visible => !visible)} aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} aria-controls="password" className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-[var(--color-muted)] hover:bg-slate-100 hover:text-black">
+                {showPassword ? <FiEyeOff aria-hidden="true" size={18} /> : <FiEye aria-hidden="true" size={18} />}
+              </button>
+            </div>
+          </div>
           <button type="submit" disabled={busy} className="w-full border-2 border-black bg-[var(--color-brand)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--color-brand-dark)] disabled:opacity-50">
             {busy ? "Procesando…" : isRegister ? "Crear cuenta" : "Ingresar"}
           </button>
@@ -75,7 +87,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 type TextFieldProps = {
   id: string;
   label: string;
-  type?: "text" | "email" | "password";
+  type?: "text" | "email";
   autoComplete: string;
 };
 
