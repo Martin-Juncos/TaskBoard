@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRef, useState, type FormEvent } from "react";
+import { TaskBoardName } from "./taskboard-name";
 
 type AuthFormProps = {
   mode: "login" | "register";
@@ -47,9 +48,9 @@ export function AuthForm({ mode }: AuthFormProps) {
   return (
     <main id="contenido" className="mx-auto flex min-h-dvh max-w-7xl items-center justify-center px-5 py-8 sm:px-8 sm:py-12">
         <section aria-labelledby="auth-title" className="w-full max-w-md border-2 border-[var(--color-border)] bg-white p-7 sm:p-9">
-        <div className="mb-6 flex items-center justify-center gap-3" aria-label="TaskBoard">
+        <div className="mb-6 flex items-center justify-center gap-3">
           <Image src="/taskboard-icon.png" alt="" aria-hidden="true" width={48} height={48} className="size-12 object-contain" priority />
-          <span className="text-2xl font-bold tracking-tight text-[var(--color-ink)] sm:text-3xl" style={{ fontFamily: "var(--font-space-mono)" }}>TaskBoard</span>
+          <TaskBoardName className="text-2xl font-bold tracking-tight text-[var(--color-ink)] sm:text-3xl" />
         </div>
         <h1 id="auth-title" className="mt-3 text-2xl font-bold tracking-tight">{isRegister ? "Crear una cuenta" : "Qué bueno verte de nuevo"}</h1>
         <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">{isRegister ? "Organizá tus primeros tickets de desarrollo." : "Ingresá para continuar con tus tickets."}</p>
