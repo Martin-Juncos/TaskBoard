@@ -42,3 +42,5 @@ Next valida la sesión contra `GET /api/auth/me`. Actualizá el backend y el cli
 Ejecutá `neon deploy` desde la raíz del proyecto vinculado para actualizar el `.env.local` generado. Ese archivo y el vínculo local `.neon` están excluidos de Git. `npm run dev` desde `api/` conserva la conexión local; para elegir Neon explícitamente, usá `npm run dev:neon` desde `api/` (Node 24 recomendado). La API toma la URL de Neon y conserva sus ajustes JWT desde su entorno local; el cliente sigue hablando solo con la API.
 
 Para las migraciones, usá la conexión directa `DATABASE_URL_UNPOOLED` en lugar de la conexión con pool. Verificá la rama y la base de destino antes de aplicar migraciones. En el hosting de la API, configurá `DATABASE_URL` como secreto; no la agregues al frontend.
+
+*Hecho con mucho ☕ y ♥️ por el Profe Mercho*
