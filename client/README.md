@@ -92,14 +92,51 @@ Filtros combinables: `search` (título/descripción, hasta 200 caracteres), `sta
 - Cambiar estado requiere ser responsable, salvo admin; un developer que cambia el estado de un ticket libre queda asignado automáticamente.
 - Regenerar sugerencias requiere ser admin, autor o responsable.
 - La interfaz puede ocultar acciones, pero el backend siempre debe validar permisos.
-- Limitación actual: la creación acepta `assigneeId` sin comprobar la regla de autoasignación del developer. No se corregirá silenciosamente en este bloque; deberá revisarse antes de habilitar ese selector.
+- La creación valida la asignación en el servicio: un developer puede dejar sin asignar o asignarse a sí mismo; asignar a otro devuelve `403`. Admin conserva la asignación a otros usuarios.
 
 ## Alcance pendiente
 
-Pendientes: búsquedas, filtros y regeneración explícita de sugerencias. Los valores `completed` y `alert` se muestran tal como los entrega la API, sin recalcularlos. La edición no envía campos de sugerencias Git; cambiar el título las conserva. Los desarrolladores solo pueden elegir autoasignarse al crear y tomar tickets libres; los administradores pueden seleccionar otros usuarios. **Registro y login sí escriben/consultan datos reales** cuando los usás; no los pruebes sobre una base que quieras conservar sin revisar el entorno activo.
+Implementados: búsqueda por título/descripción, filtros combinables, limpieza de filtros, sugerencias copiables y regeneración explícita con confirmación. `/usuarios` lista usuarios autenticados; solo administradores ven el selector de roles y cada cambio exige confirmación. Los valores `completed` y `alert` se muestran tal como los entrega la API, sin recalcularlos. La edición no envía campos de sugerencias Git; cambiar el título las conserva. Los desarrolladores solo pueden elegir autoasignarse al crear y tomar tickets libres; los administradores pueden seleccionar otros usuarios. **Registro y login sí escriben/consultan datos reales** cuando los usás; no los pruebes sobre una base que quieras conservar sin revisar el entorno activo.
 
 ## Validación del bloque de tickets
 
 Build verificado y prueba integrada Next → Express → PostgreSQL aprobada sobre DATABASE_URL_TEST aislada: registro, email duplicado, login, CRUD completo, permisos, asignación, completed/alert, conservación de sugerencias Git y logout. Se comprobaron respuestas 200, 201, 400, 401, 403 y 404. Solo se eliminaron los fixtures creados por la prueba, sin truncar tablas. Esta validación ejercita las rutas HTTP reales; no reemplaza una prueba visual de los formularios en el navegador.
 
 Revisión visual en navegador: registro exitoso, login, creación/edición de ticket, conservación de sugerencias Git, selector de estado, ticket inexistente y logout comprobados. Vista móvil de 390 px sin desbordamiento horizontal; navegación Tab con foco visible. Se corrigió un falso error de conexión al limpiar el formulario después de registrar. La eliminación administrativa se validó por HTTP, no visualmente.
+
+## Filtros y funciones complementarias
+
+El tablero permite buscar por título y descripción y combinar estado, prioridad, tipo y responsable. «Mis tickets» significa asignados al usuario autenticado. Los filtros se aplican juntos al pulsar «Aplicar filtros» y se envían a la API; no se recalculan sus reglas en el navegador. «Limpiar filtros» restablece la consulta. La interfaz distingue una base sin tickets de una consulta sin resultados. Combinar «Mis tickets» y «Sin asignar» no devuelve resultados.
+
+El detalle permite copiar rama y commit y regenerar las sugerencias explícitamente, con confirmación, sin cambiar título ni otros campos. El portapapeles necesita un contexto seguro (HTTPS o localhost); ante un bloqueo se informa que se puede copiar manualmente.
+
+La prueba integrada aislada también verificó búsqueda por descripción combinada con estado/prioridad/tipo, filtros de responsable y propios, resultados vacíos, regeneración y cambio de rol permitido/rechazado. Typecheck y build aprobados. Revisión visual aprobada en escritorio y móvil (390 px, sin desbordamiento horizontal): filtros combinados, mensaje sin resultados, limpieza, listado de usuarios, cambio de rol con cuenta administrativa temporal y ausencia de selectores para desarrolladores. Los botones de copiar rama y commit se comprobaron contra el contenido real del portapapeles; la regeneración actualizó las sugerencias y mostró confirmación de éxito.
+## Revisión final (16 de diciembre de 2026)
+
+### Evidencia verificada
+
+- `npm.cmd --prefix client run typecheck`, `npm.cmd --prefix client run build` y `npm.cmd --prefix api run build`: aprobados.
+- Prueba integrada local `cd api` → `node tests/frontend-final-check.cjs`: registro/login y CRUD con admin/developer; errores 400/401/403/404; JSON malformado; filtros, roles y regeneración; cookie httpOnly/SameSite/Secure en producción; rechazo de otro origen y eliminación de cookie tras 401.
+- Token vencido: las tres pantallas privadas redirigen al login; login responde normalmente, sin bucle. API caída: errores 503 en las rutas HTTP y mensaje claro en la pantalla privada, sin confundirlo con una sesión inválida.
+- En navegador, dos envíos en el mismo instante producen una sola solicitud de login y una sola creación de ticket. Los controles se bloquean durante el envío; no es una garantía de idempotencia ante reintentos externos o fallos de red.
+- Texto con etiquetas HTML se muestra literalmente en tablero y detalle, sin crear imágenes o scripts. No se usa `dangerouslySetInnerHTML`, `eval` ni almacenamiento local del JWT.
+- Etiquetas en los campos, foco visible y enlace de salto al contenido; vistas de escritorio y móvil de 390 px sin desbordamiento en los escenarios probados. Es una revisión básica, no una certificación WCAG ni una prueba exhaustiva con lectores de pantalla.
+- Git no incluye `.env`, tokens, `node_modules`, compilados, tests o AGENTS locales; los `.env.example` solo documentan configuración. No se revisó todo el historial Git.
+
+Las pruebas usan una API temporal conectada explícitamente a `DATABASE_URL_TEST`, verificando nombre `_test` y diferencia con desarrollo. Solo se limpian los datos creados por cada prueba, sin truncar tablas. Los scripts de pruebas permanecen locales según el acuerdo del proyecto.
+
+### Hallazgos y límites pendientes
+
+1. **Permiso de asignación en creación (corregido):** el controlador pasa la identidad completa al servicio. Antes de persistir, el servicio rechaza asignación a terceros por developers con `403`; permite sin asignar/autoasignarse y asignación administrativa. Ocho casos de regresión de servicio y la prueba HTTP sobre la base aislada comprobaron la corrección.
+2. **Dependencia crítica (corregida):** se actualizó puntualmente `cross-spawn` de 7.0.6 a 7.1.2, dentro de 7.x, con solo tres líneas actualizadas en el lockfile. `npm audit` ya informa cero críticas y cero altas en api; permanecen siete moderadas en el árbol de Sequelize/CLI, cuyas propuestas de corrección requieren cambios incompatibles y deben revisarse por separado. No se ejecutó `npm audit fix --force`. Client tenía cero vulnerabilidades en la auditoría de esta revisión.
+3. **Sesión:** logout borra la cookie del navegador, pero no revoca un JWT previamente copiado; no hay refresh tokens. HTTPS es obligatorio en producción. La URL/origen debe configurarse correctamente detrás de un proxy; no se validó un despliegue público.
+4. **Alcance:** sin prueba de carga, revisión histórica de secretos ni auditoría externa. No hay rate limiting dedicado ni CSP de producción definidos en este bloque. No declarar el proyecto «sin vulnerabilidades» con estos pendientes.
+
+### Recorrido de uso
+
+1. Iniciá API y client como se indica arriba y registrá una cuenta developer.
+2. Ingresá, creá un ticket y comprobá su aparición en el tablero.
+3. Abrí el detalle, editá el título y observá que rama/commit se conservan hasta regenerarlos explícitamente.
+4. Tomá un ticket libre, cambiá su estado y probá filtros combinados; limpiá para volver al listado completo.
+5. Copiá las sugerencias. Como administrador, revisá usuarios/roles y eliminá un ticket solo tras confirmar.
+6. Cerrá sesión. Para repetir verificaciones que escriben datos, usá siempre el entorno de pruebas aislado.

@@ -1,6 +1,7 @@
-﻿"use client";
-import { useEffect, useState, type FormEvent } from "react";
+"use client";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { TicketSuggestions } from "./ticket-suggestions";
 import type { SessionUser } from "../lib/session";
 import { boardRequest, statuses, type Ticket } from "../lib/tickets";
 
@@ -11,6 +12,7 @@ export function TicketEditor({ id, user }: { id?: string; user: SessionUser }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(Boolean(id));
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   async function load() {
     setError(""); setLoading(Boolean(id));
     try {
@@ -24,9 +26,11 @@ export function TicketEditor({ id, user }: { id?: string; user: SessionUser }) {
   const canEdit = !ticket || admin || ticket.createdById === user.id || ticket.assigneeId === user.id;
   const canStatus = !ticket || admin || ticket.assigneeId === user.id || ticket.assigneeId === null;
   async function action(path: string, method: string, body?: unknown) {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true); setError("");
     try { await boardRequest(path, method, body); window.location.assign("/mi-tablero"); }
-    catch (error) { setError(error instanceof Error ? error.message : "No se pudo guardar."); setBusy(false); }
+    catch (error) { setError(error instanceof Error ? error.message : "No se pudo guardar."); inFlight.current = false; setBusy(false); }
   }
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,10 +48,11 @@ export function TicketEditor({ id, user }: { id?: string; user: SessionUser }) {
   return <main id="contenido" className="mx-auto max-w-3xl space-y-6 px-5 py-10">
     <Link href="/mi-tablero" className="underline">Volver al tablero</Link><h1 className="text-3xl font-bold">{ticket ? ticket.title : "Nuevo ticket"}</h1>
     {error && <p role="alert" className="text-red-700">{error}</p>}
-    {ticket && <section className="space-y-3 rounded-xl bg-white p-4"><p>Completado: {ticket.completed ? "Sí" : "No"} · Alerta: {ticket.alert ? "Sí" : "No"}</p><p>Responsable: {ticket.assigneeId ?? "Sin asignar"}</p><p>Rama: {ticket.branchName ?? "Sin sugerencia"}</p><p>Commit: {ticket.commitType}{ticket.commitScope && `(${ticket.commitScope})`}: {ticket.commitDescription}</p>
+    {ticket && <section className="space-y-3 rounded-xl bg-white p-4"><p>Completado: {ticket.completed ? "Sí" : "No"} · Alerta: {ticket.alert ? "Sí" : "No"}</p><p>Responsable: {ticket.assigneeId ?? "Sin asignar"}</p>
       {canStatus && <label className="block">Estado <select disabled={busy} value={ticket.status} onChange={e => void action(`tickets/${id}/status`, "PATCH", { status: e.target.value })} className="rounded border p-2">{Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>}
       {!admin && ticket.assigneeId === null && <button disabled={busy} className="underline" onClick={() => void action(`tickets/${id}`, "PUT", { assigneeId: user.id })}>Tomar este ticket</button>}
     </section>}
+    {ticket && <TicketSuggestions ticket={ticket} canRegenerate={canEdit} onUpdated={setTicket} />}
     {canEdit && <form onSubmit={save} className="space-y-4 rounded-xl bg-white p-5"><fieldset disabled={busy} className="space-y-4">
       <Field name="title" label="Título" value={ticket?.title} required maxLength={200} />
       <label className="block">Descripción<textarea name="description" defaultValue={ticket?.description ?? ""} maxLength={10000} className="mt-1 block w-full rounded border p-2" /></label>

@@ -71,8 +71,8 @@ function toTicketResponse(ticket: Ticket): TicketResponse {
 export class CreateTicketService {
   constructor(private readonly ticketRepository: TicketCreationRepository) {}
 
-  async execute(input: unknown, createdById: number): Promise<TicketResponse> {
-    if (!Number.isSafeInteger(createdById) || createdById <= 0) {
+  async execute(input: unknown, actor: AuthenticatedUser): Promise<TicketResponse> {
+    if (!actor || !Number.isSafeInteger(actor.id) || actor.id <= 0) {
       throw new HttpError(
         401,
         "USUARIO_NO_AUTENTICADO",
@@ -81,9 +81,13 @@ export class CreateTicketService {
     }
 
     const ticketInput = validateCreateTicketInput(input);
+    // La creación aplica la misma restricción de autoasignación que la edición.
+    if (actor.role !== "admin" && ticketInput.assigneeId != null && ticketInput.assigneeId !== actor.id) {
+      throw new HttpError(403, "PERMISO_DENEGADO", "Solo podés asignarte el ticket a vos mismo.");
+    }
     const ticket = await this.ticketRepository.create({
       ...ticketInput,
-      createdById,
+      createdById: actor.id,
       branchType:
         ticketInput.branchType === undefined
           ? suggestBranchType(ticketInput.type)
