@@ -82,11 +82,15 @@ export function TicketEditor({ id, user }: { id?: string; user: SessionUser }) {
         </div>
       </details>}
       {id && <p className="text-sm">Editar el título no modifica las sugerencias de rama y commit.</p>}
-      <div className="flex justify-end">
-        <button className="border-2 border-black bg-black px-4 py-2 text-white disabled:opacity-50">{busy ? "Guardando…" : "Guardar ticket"}</button>
+      <div className="flex flex-wrap justify-end gap-3">
+        {admin && ticket && <button
+          type="button"
+          className="border-2 border-red-700 px-4 py-2 text-red-700 transition-colors enabled:hover:bg-red-50 disabled:opacity-50"
+          onClick={() => { if (window.confirm(`¿Eliminar definitivamente el ticket «${ticket.title}»?`)) void action(`tickets/${id}`, "DELETE"); }}
+        >Eliminar ticket</button>}
+        <button type="submit" className="border-2 border-black bg-black px-4 py-2 text-white transition-colors enabled:hover:bg-[var(--color-brand-dark)] disabled:opacity-50">{busy ? "Guardando…" : "Guardar ticket"}</button>
       </div>
     </fieldset></form>}
-    {admin && ticket && <button disabled={busy} className="rounded border border-red-700 px-4 py-3 text-red-700" onClick={() => { if (window.confirm(`¿Eliminar definitivamente el ticket «${ticket.title}»?`)) void action(`tickets/${id}`, "DELETE"); }}>Eliminar ticket</button>}
   </main>;
 }
 // Campos etiquetados reutilizados sin ocultar las diferencias entre creación y edición.
