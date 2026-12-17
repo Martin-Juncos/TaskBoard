@@ -70,7 +70,7 @@ export function TicketBoard({ userId }: { userId: number }) {
 
   return <main id="contenido" className="mx-auto max-w-[100rem] px-5 py-8 sm:px-8">
     <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><h1 className="text-3xl font-bold" style={{ fontFamily: "var(--font-space-mono)" }}>Tablero de tickets</h1><Link className="inline-flex items-center gap-2 border-2 border-black bg-black px-4 py-3 text-white" href="/tickets/nuevo"><FiPlus aria-hidden="true" />Nuevo ticket</Link></div>
-    <div className="grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)]">
+    <div className="grid items-start gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-4">
       <aside className="lg:sticky lg:top-4" aria-label="Búsqueda y filtros">
         <TicketFilters onApply={setQuery} />
       </aside>
