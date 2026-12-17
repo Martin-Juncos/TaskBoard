@@ -6,6 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "TaskBoard",
   description: "Tablero de tickets de desarrollo de software.",
+  icons: { icon: "/taskboard-icon.png" },
 };
 
 // Mantiene el idioma español como base accesible para todas las páginas.

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRef, useState, type FormEvent } from "react";
 
 type AuthFormProps = {
@@ -46,7 +47,10 @@ export function AuthForm({ mode }: AuthFormProps) {
   return (
     <main id="contenido" className="mx-auto flex min-h-dvh max-w-7xl items-center justify-center px-5 py-8 sm:px-8 sm:py-12">
       <section aria-labelledby="auth-title" className="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-white p-7 shadow-sm sm:p-9">
-        <p className="text-sm font-semibold text-[var(--color-brand)]">TaskBoard</p>
+        <div className="mb-6 flex items-center justify-center gap-3" aria-label="TaskBoard">
+          <Image src="/taskboard-icon.png" alt="" aria-hidden="true" width={48} height={48} className="size-12 object-contain" priority />
+          <span className="text-2xl font-bold tracking-tight text-[var(--color-ink)] sm:text-3xl">TaskBoard</span>
+        </div>
         <h1 id="auth-title" className="mt-3 text-2xl font-bold tracking-tight">{isRegister ? "Crear una cuenta" : "Qué bueno verte de nuevo"}</h1>
         <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">{isRegister ? "Organizá tus primeros tickets de desarrollo." : "Ingresá para continuar con tus tickets."}</p>
         <form onSubmit={submit} className="mt-7 space-y-5">
