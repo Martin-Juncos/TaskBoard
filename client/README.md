@@ -27,7 +27,9 @@ Configuración consultada mediante Context7: [instalación de Next.js](https://n
 
 ## Estructura y límites
 
-`src/app/` contiene el layout, estilos globales, páginas `/`, `/login`, `/registro`, `/mi-tablero` y rutas HTTP internas en `api/`. `src/components/` contiene el encabezado, formulario, tarjeta y estado de conexión. `src/lib/` concentra la comunicación con la API y la sesión. PostCSS integra Tailwind; TypeScript verifica el código.
+`src/app/` contiene el layout raíz, estilos globales y rutas HTTP internas en `api/`. Login y registro presentan únicamente el formulario y un enlace para alternar entre ambos. El grupo `(privado)/` comparte la cabecera de navegación entre `/mi-tablero`, `/tickets/[id]` y `/usuarios`, sin cambiar sus URLs. `src/components/` contiene el encabezado, formularios y tarjetas; `src/lib/` concentra la comunicación con la API y la sesión. PostCSS integra Tailwind; TypeScript verifica el código.
+
+En el tablero, arrastrá un ticket asignado a vos a otra columna para guardar su nuevo estado. Si usás teclado o celular, abrí el detalle y usá el selector **Estado**. El tablero vuelve a aplicar los filtros después de guardar, por lo que el ticket puede dejar de verse si ya no coincide con ellos.
 
 ## Interfaz actual
 

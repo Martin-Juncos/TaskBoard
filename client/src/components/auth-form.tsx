@@ -44,7 +44,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   }
 
   return (
-    <main id="contenido" className="mx-auto flex min-h-[calc(100vh-73px)] max-w-7xl items-center justify-center px-5 py-12 sm:px-8">
+    <main id="contenido" className="mx-auto flex min-h-dvh max-w-7xl items-center justify-center px-5 py-8 sm:px-8 sm:py-12">
       <section aria-labelledby="auth-title" className="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-white p-7 shadow-sm sm:p-9">
         <p className="text-sm font-semibold text-[var(--color-brand)]">TaskBoard</p>
         <h1 id="auth-title" className="mt-3 text-2xl font-bold tracking-tight">{isRegister ? "Crear una cuenta" : "Qué bueno verte de nuevo"}</h1>
@@ -57,7 +57,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             {busy ? "Procesando…" : isRegister ? "Crear cuenta" : "Ingresar"}
           </button>
         </form>
-        {message && <p role="status" className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-sm leading-5">{message} {isRegister && message.startsWith("Cuenta creada") && <Link href="/login" className="underline">Ir al login</Link>}</p>}
+        {message && <p role="status" className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-sm leading-5">{message}</p>}
         <p className="mt-5 text-center text-sm text-[var(--color-muted)]">
           {isRegister ? "¿Ya tenés cuenta? " : "¿Todavía no tenés cuenta? "}
           <Link href={isRegister ? "/login" : "/registro"} className="font-semibold text-[var(--color-brand)] underline underline-offset-4">{isRegister ? "Ingresá" : "Registrate"}</Link>
