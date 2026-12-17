@@ -21,7 +21,7 @@ export async function SiteHeader() {
             <Link href="/mi-tablero" className="inline-flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-slate-50"><FiGrid aria-hidden="true" />Tablero</Link>
             <Link href="/usuarios" className="inline-flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-slate-50"><FiUsers aria-hidden="true" />Usuarios</Link>
           </nav>
-          <span className="hidden text-[var(--color-muted)] sm:inline">{user.name}</span>
+          <span className="hidden text-base font-bold text-[var(--color-muted)] sm:inline">{user.name}</span>
           <LogoutButton />
         </div>
       </div>
