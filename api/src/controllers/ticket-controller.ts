@@ -3,12 +3,11 @@ import { HttpError } from "../errors/http-error";
 import type {
   CreateTicketService,
   DeleteTicketService,
-  GetTicketService,
-  ListTicketsService,
   RegenerateTicketSuggestionsService,
   UpdateTicketService,
   UpdateTicketStatusService,
 } from "../services/ticket-service";
+import type { GetTicketService, ListTicketsService } from "../services/ticket-query-service";
 
 // Crea un ticket a nombre del usuario autenticado y responde 201 al guardarlo.
 export function createCreateTicketController(

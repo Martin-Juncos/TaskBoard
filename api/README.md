@@ -265,6 +265,10 @@ Solicitud:
 
 ### Usuarios
 
+#### `GET /api/auth/me`
+
+Devuelve `200` con `{ id, name, email, role }` del usuario identificado por el token Bearer. Usa el rol vigente de la base, nunca devuelve el hash de contraseña y no se guarda en caché. Sin un token válido responde `401`.
+
 #### `GET /api/users`
 
 No lleva cuerpo. Cualquier usuario autenticado puede listar usuarios.

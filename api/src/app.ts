@@ -3,6 +3,7 @@ import type { AppConfig } from "./config/env";
 import {
   createLoginUserController,
   createRegisterUserController,
+  getCurrentUser,
 } from "./controllers/auth-controller";
 import {
   createCreateTicketController,
@@ -32,12 +33,11 @@ import { RegisterUserService } from "./services/register-user-service";
 import {
   CreateTicketService,
   DeleteTicketService,
-  GetTicketService,
-  ListTicketsService,
   RegenerateTicketSuggestionsService,
   UpdateTicketService,
   UpdateTicketStatusService,
 } from "./services/ticket-service";
+import { GetTicketService, ListTicketsService } from "./services/ticket-query-service";
 import { ChangeUserRoleService, ListUsersService } from "./services/user-service";
 
 type ApplicationConfig = Pick<AppConfig, "jwtSecret" | "jwtExpiresIn">;
@@ -90,6 +90,8 @@ export function createApplication(config: ApplicationConfig) {
   const authenticate = createAuthenticationMiddleware(userRepository, config);
 
   return createApp({
+    authenticate,
+    me: getCurrentUser,
     register: createRegisterUserController(new RegisterUserService(userRepository)),
     login: createLoginUserController(new LoginUserService(userRepository, config)),
     users: {
