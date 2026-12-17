@@ -13,7 +13,7 @@ export async function SiteHeader() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
         <div className="flex items-center gap-3 font-bold tracking-tight text-[var(--color-ink)]" style={{ fontFamily: "var(--font-space-mono)" }}>
           <img src="/taskboard-icon.png" alt="" aria-hidden="true" width="40" height="40" className="size-10 object-contain" />
-          <span>TaskBoard</span>
+          <span className="text-2xl sm:text-[1.75rem]">TaskBoard</span>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm font-medium sm:gap-5">
           <nav aria-label="Navegación principal" className="flex items-center gap-2">
