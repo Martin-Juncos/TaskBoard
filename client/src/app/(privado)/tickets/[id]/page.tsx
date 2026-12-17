@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { getSessionUser } from "../../../lib/session";
-import { TicketEditor } from "../../../components/ticket-editor";
+import { getSessionUser } from "../../../../lib/session";
+import { TicketEditor } from "../../../../components/ticket-editor";
 // nuevo comparte la pantalla con detalle/edición sin duplicar el formulario.
 export default async function TicketPage({ params }: { params: Promise<{ id: string }> }) {
   let user;
