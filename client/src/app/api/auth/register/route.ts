@@ -6,7 +6,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const user = await apiRequest("/api/auth/register", { method: "POST", body: JSON.stringify(body) });
-    return Response.json(user, { status: 201 });
+    return Response.json(user, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return errorResponse(error);
   }

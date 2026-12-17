@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { token } = await apiRequest<{ token: string }>("/api/auth/login", { method: "POST", body: JSON.stringify(body) });
-    const response = NextResponse.json({ success: true });
+    const response = NextResponse.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
     // La cookie de sesión no es accesible desde JavaScript ni se expone en la respuesta.
     response.cookies.set(SESSION_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
     return response;

@@ -33,6 +33,8 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
 }
 
 export function errorResponse(error: unknown) {
-  const detail = error instanceof ApiError ? error : new ApiError(500, "ERROR_INTERNO", "Ocurrió un error inesperado.");
-  return Response.json({ error: { code: detail.code, message: detail.message } }, { status: detail.status });
+  const detail = error instanceof ApiError ? error : error instanceof SyntaxError
+    ? new ApiError(400, "JSON_INVALIDO", "El cuerpo de la solicitud debe ser JSON válido.")
+    : new ApiError(500, "ERROR_INTERNO", "Ocurrió un error inesperado.");
+  return Response.json({ error: { code: detail.code, message: detail.message } }, { status: detail.status, headers: { "Cache-Control": "no-store" } });
 }

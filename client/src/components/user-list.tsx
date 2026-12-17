@@ -1,5 +1,5 @@
-﻿"use client";
-import { useEffect, useState } from "react";
+"use client";
+import { useEffect, useRef, useState } from "react";
 import type { SessionUser } from "../lib/session";
 import { boardRequest } from "../lib/tickets";
 
@@ -9,6 +9,7 @@ export function UserList({ actor }: { actor: SessionUser }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   async function load() {
     setLoading(true); setError("");
     try { setUsers(await boardRequest<SessionUser[]>("users")); }
@@ -18,6 +19,8 @@ export function UserList({ actor }: { actor: SessionUser }) {
   useEffect(() => { void load(); }, []);
   async function changeRole(user: SessionUser, role: string) {
     if (role === user.role || !window.confirm(`¿Cambiar el rol de ${user.name} a ${role}?`)) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true); setError("");
     try {
       const updated = await boardRequest<SessionUser>(`users/${user.id}/role`, "PATCH", { role });
@@ -25,7 +28,7 @@ export function UserList({ actor }: { actor: SessionUser }) {
       // Renueva la vista si el administrador cambia su propio rol.
       if (actor.id === updated.id) window.location.reload();
     } catch (error) { setError(error instanceof Error ? error.message : "No se pudo cambiar el rol."); }
-    finally { setBusy(false); }
+    finally { inFlight.current = false; setBusy(false); }
   }
   return <main id="contenido" className="mx-auto max-w-4xl space-y-5 px-5 py-10"><h1 className="text-3xl font-bold">Usuarios</h1>
     {error && <div role="alert"><p>{error}</p><button className="underline" onClick={load}>Reintentar</button></div>}
