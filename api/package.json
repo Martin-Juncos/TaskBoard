@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "dev:neon": "node --env-file=../.env.local --run dev",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "db:check": "tsx src/database/check-connection.ts",
